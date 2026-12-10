@@ -1,7 +1,10 @@
 # Changelog
 
-## [Unreleased](https://github.com/ckan/ckanext-dcat/compare/v2.4.5...HEAD)
+## [Unreleased](https://github.com/ckan/ckanext-dcat/compare/v2.4.6...HEAD)
 
+## [v2.4.6](https://github.com/ckan/ckanext-dcat/compare/v2.4.5...v2.4.6) - 2026-12-10
+
+* Fix dataset indexing failing when groups-field has repeating_subfields set ([#387](https://github.com/ckan/ckanext-dcat/pull/387))
 * Fix `AttributeError` when serializing access services with `contact` or `publisher` as a list ([#392](https://github.com/ckan/ckanext-dcat/pull/392))
 
 ## [v2.4.5](https://github.com/ckan/ckanext-dcat/compare/v2.4.4...v2.4.5) - 2026-11-03
