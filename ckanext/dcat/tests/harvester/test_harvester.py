@@ -360,6 +360,37 @@ class FunctionalHarvestTest(object):
         </rdf:RDF>
         '''
 
+        # Page 2 of a misconfigured paginated endpoint: different content
+        # than page 1, but the next page points to itself
+        cls.rdf_content_pagination_2_self_reference = '''<?xml version="1.0" encoding="utf-8" ?>
+        <rdf:RDF
+         xmlns:dct="http://purl.org/dc/terms/"
+         xmlns:dcat="http://www.w3.org/ns/dcat#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:hydra="http://www.w3.org/ns/hydra/core#">
+        <dcat:Catalog rdf:about="https://data.some.org/catalog">
+          <dcat:dataset>
+            <dcat:Dataset rdf:about="https://data.some.org/catalog/datasets/3">
+              <dct:title>Example dataset 3</dct:title>
+            </dcat:Dataset>
+          </dcat:dataset>
+          <dcat:dataset>
+            <dcat:Dataset rdf:about="https://data.some.org/catalog/datasets/4">
+              <dct:title>Example dataset 4</dct:title>
+            </dcat:Dataset>
+          </dcat:dataset>
+        </dcat:Catalog>
+        <hydra:PagedCollection rdf:about="http://some.dcat.file.pagination.rdf/page/2">
+            <hydra:totalItems rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</hydra:totalItems>
+            <hydra:itemsPerPage rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hydra:itemsPerPage>
+            <hydra:nextPage>http://some.dcat.file.pagination.rdf/page/2</hydra:nextPage>
+            <hydra:previousPage>http://some.dcat.file.pagination.rdf/page/1</hydra:previousPage>
+            <hydra:firstPage>http://some.dcat.file.pagination.rdf/page/1</hydra:firstPage>
+        </hydra:PagedCollection>
+        </rdf:RDF>
+        '''
+
         # Minimal remote RDF file
         cls.rdf_mock_url = 'http://some.dcat.file.rdf'
         cls.rdf_content_type = 'application/rdf+xml'
@@ -812,6 +843,51 @@ class TestDCATHarvestFunctional(FunctionalHarvestTest):
         assert results['count'] == 2
         assert (sorted([d['title'] for d in results['results']]) ==
             ['Example dataset 1', 'Example dataset 2'])
+
+    @responses.activate
+    def test_harvest_create_rdf_pagination_next_page_points_to_itself(self):
+
+        self._add_responses_solr_passthru()
+
+        # Mock the GET requests needed to get the file. Page 2 has different
+        # content than page 1, but its next page points to itself
+        responses.add(responses.GET, self.rdf_mock_url_pagination_1,
+                               body=self.rdf_content_pagination_1,
+                               content_type=self.rdf_content_type)
+
+        responses.add(responses.GET, self.rdf_mock_url_pagination_2,
+                               body=self.rdf_content_pagination_2_self_reference,
+                               content_type=self.rdf_content_type)
+
+        # The harvester will try to do a HEAD request first so we need to mock
+        # them as well
+        responses.add(responses.HEAD, self.rdf_mock_url_pagination_1,
+                               status=405,
+                               content_type=self.rdf_content_type)
+
+        responses.add(responses.HEAD, self.rdf_mock_url_pagination_2,
+                               status=405,
+                               content_type=self.rdf_content_type)
+
+        harvest_source = self._create_harvest_source(
+            self.rdf_mock_url_pagination_1)
+
+        self._run_full_job(harvest_source['id'], num_objects=4)
+
+        # Check that page 2 was only requested once
+        page_2_requests = [c for c in responses.calls
+                           if c.request.method == 'GET'
+                           and c.request.url == self.rdf_mock_url_pagination_2]
+        assert len(page_2_requests) == 1
+
+        # Check that four datasets were created
+        fq = "+type:dataset harvest_source_id:{0}".format(harvest_source['id'])
+        results = helpers.call_action('package_search', {}, fq=fq)
+
+        assert results['count'] == 4
+        assert (sorted([d['title'] for d in results['results']]) ==
+            ['Example dataset 1', 'Example dataset 2',
+             'Example dataset 3', 'Example dataset 4'])
 
     def test_harvest_update_rdf(self):
 
