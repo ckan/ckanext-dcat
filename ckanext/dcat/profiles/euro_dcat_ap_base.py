@@ -120,6 +120,7 @@ class BaseEuropeanDCATAPProfile(RDFProfile):
         for key, predicate, in (
             ("language", DCT.language),
             ("theme", DCAT.theme),
+            ("subject", DCT.subject),
             ("alternate_identifier", ADMS.identifier),
             ("conforms_to", DCT.conformsTo),
             ("documentation", FOAF.page),
@@ -381,6 +382,7 @@ class BaseEuropeanDCATAPProfile(RDFProfile):
         items = [
             ("language", DCT.language, None, URIRefOrLiteral, DCT.LinguisticSystem),
             ("theme", DCAT.theme, None, URIRef),
+            ("subject", DCT.subject, None, URIRefOrLiteral),
             ("conforms_to", DCT.conformsTo, None, URIRefOrLiteral, DCT.Standard),
             ("documentation", FOAF.page, None, URIRefOrLiteral, FOAF.Document),
             ("related_resource", DCT.relation, None, URIRefOrLiteral, RDFS.Resource),

@@ -30,6 +30,10 @@
         "https://example.org/uri/theme2",
         "https://example.org/uri/theme3"
     ],
+    "subject": [
+        "https://example.org/uri/subject1",
+        "https://example.org/uri/subject2"
+    ],
     "language": [
         "http://id.loc.gov/vocabulary/iso639-1/en",
         "http://id.loc.gov/vocabulary/iso639-1/es",

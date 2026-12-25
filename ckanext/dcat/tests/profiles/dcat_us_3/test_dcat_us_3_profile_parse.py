@@ -74,6 +74,10 @@ class TestSchemingParseSupport(BaseParseTest):
             "http://eurovoc.europa.eu/100142",
             "http://eurovoc.europa.eu/209065",
         ]
+        assert sorted(dataset["subject"]) == [
+            "Geochemistry",
+            "http://inspire.ec.europa.eu/metadata-codelist/TopicCategory/geoscientificInformation",
+        ]
         assert sorted(dataset["alternate_identifier"]) == [
             "alternate-identifier-1",
             "alternate-identifier-2",

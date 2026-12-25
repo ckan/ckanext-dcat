@@ -123,6 +123,10 @@ class TestDCATUS3ProfileSerializeDataset(BaseSerializeTest):
         )
         assert self._triples_list_values(g, dataset_ref, DCAT.theme) == dataset["theme"]
         assert (
+            self._triples_list_values(g, dataset_ref, DCT.subject)
+            == dataset["subject"]
+        )
+        assert (
             self._triples_list_values(g, dataset_ref, DCT.language)
             == dataset["language"]
         )
