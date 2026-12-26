@@ -226,3 +226,78 @@ class TestSchemingParseSupport(BaseParseTest):
                 "end": "2022-12-31T00:00:00+00:00",
             },
         ]
+
+
+LANGUAGE_SWE = "http://publications.europa.eu/resource/authority/language/SWE"
+LANGUAGE_ENG = "http://publications.europa.eu/resource/authority/language/ENG"
+THEME_ENVI = "http://publications.europa.eu/resource/authority/data-theme/ENVI"
+
+
+@pytest.mark.usefixtures("with_plugins", "clean_db")
+@pytest.mark.ckan_config("ckan.plugins", "dcat scheming_datasets")
+@pytest.mark.ckan_config(
+    "scheming.dataset_schemas", "ckanext.dcat.tests:schemas/multiple_choice.yaml"
+)
+@pytest.mark.ckan_config(
+    "scheming.presets",
+    "ckanext.scheming:presets.json ckanext.dcat.schemas:presets.yaml",
+)
+@pytest.mark.ckan_config("ckanext.dcat.rdf.profiles", "euro_dcat_ap_3")
+class TestSchemingMultipleChoiceParseSupport(BaseParseTest):
+    def _parse_dataset(self):
+        g = Graph()
+
+        dataset_ref = URIRef("http://example.org/datasets/1")
+        distribution_ref = URIRef("http://example.org/datasets/1/ds/1")
+
+        g.add((dataset_ref, RDF.type, DCAT.Dataset))
+        g.add((dataset_ref, DCT.title, Literal("Test dataset")))
+        g.add((dataset_ref, DCT.language, URIRef(LANGUAGE_SWE)))
+        g.add((dataset_ref, DCT.language, URIRef(LANGUAGE_ENG)))
+        g.add((dataset_ref, DCAT.theme, URIRef(THEME_ENVI)))
+        g.add((dataset_ref, DCAT.version, Literal("2023")))
+
+        g.add((dataset_ref, DCAT.distribution, distribution_ref))
+        g.add((distribution_ref, RDF.type, DCAT.Distribution))
+        g.add(
+            (distribution_ref, DCAT.accessURL, URIRef("http://example.org/data.csv"))
+        )
+        g.add((distribution_ref, DCT.language, URIRef(LANGUAGE_SWE)))
+
+        p = RDFParser()
+        p.g = g
+
+        datasets = [d for d in p.datasets()]
+
+        assert len(datasets) == 1
+
+        return datasets[0]
+
+    def test_multiple_choice_fields_are_parsed_as_lists(self):
+        dataset_dict = self._parse_dataset()
+
+        # Validators coming from the preset
+        assert sorted(dataset_dict["language"]) == [LANGUAGE_ENG, LANGUAGE_SWE]
+        # Validators defined explicitly in the field
+        assert dataset_dict["theme"] == [THEME_ENVI]
+        # Resource fields
+        assert dataset_dict["resources"][0]["language"] == [LANGUAGE_SWE]
+
+    def test_multiple_choice_field_single_value_is_not_decoded(self):
+        dataset_dict = self._parse_dataset()
+
+        # Not a JSON list, it should be left untouched for the validators
+        # to deal with it
+        assert dataset_dict["version"] == "2023"
+
+    def test_e2e_multiple_choice_dcat_to_ckan(self):
+        dataset_dict = self._parse_dataset()
+
+        dataset_dict["name"] = "test-dcat-multiple-choice"
+
+        dataset = call_action("package_create", **dataset_dict)
+
+        assert sorted(dataset["language"]) == [LANGUAGE_ENG, LANGUAGE_SWE]
+        assert dataset["theme"] == [THEME_ENVI]
+        assert dataset["version"] == ["2023"]
+        assert dataset["resources"][0]["language"] == [LANGUAGE_SWE]
