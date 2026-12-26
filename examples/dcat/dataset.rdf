@@ -36,6 +36,8 @@
     <dcat:theme rdf:resource="http://eurovoc.europa.eu/100142"/>
     <dcat:theme rdf:resource="http://eurovoc.europa.eu/209065"/>
     <dcat:theme>Earth Sciences</dcat:theme>
+    <dct:subject rdf:resource="http://inspire.ec.europa.eu/metadata-codelist/TopicCategory/geoscientificInformation"/>
+    <dct:subject>Geochemistry</dct:subject>
     <dct:conformsTo>Standard 1</dct:conformsTo>
     <dct:conformsTo>Standard 2</dct:conformsTo>
     <dct:license rdf:resource="https://data.some.org/link/to/license"/>

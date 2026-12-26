@@ -91,6 +91,7 @@ class TestEuroDCATAPProfileSerializeDataset(BaseSerializeTest):
                 {'key': 'frequency', 'value': 'monthly'},
                 {'key': 'language', 'value': '[\"en\", \"http://publications.europa.eu/resource/authority/language/ITA\"]'},
                 {'key': 'theme', 'value': '[\"http://eurovoc.europa.eu/100142\", \"http://eurovoc.europa.eu/100152\"]'},
+                {'key': 'subject', 'value': '[\"http://inspire.ec.europa.eu/metadata-codelist/TopicCategory/geoscientificInformation\", \"Geochemistry\"]'},
                 {'key': 'conforms_to', 'value': '[\"Standard 1\", \"Standard 2\"]'},
                 {'key': 'access_rights', 'value': 'public'},
                 {'key': 'documentation', 'value': '[\"http://dataset.info.org/doc1\", \"http://dataset.info.org/doc2\"]'},
@@ -135,6 +136,7 @@ class TestEuroDCATAPProfileSerializeDataset(BaseSerializeTest):
         for item in [
             ('language', DCT.language, [Literal, URIRef]),
             ('theme', DCAT.theme, URIRef),
+            ('subject', DCT.subject, [URIRef, Literal]),
             ('conforms_to', DCT.conformsTo, Literal),
             ('alternate_identifier', ADMS.identifier, [Literal, Literal, URIRef]),
             ('documentation', FOAF.page, URIRef),
@@ -160,6 +162,26 @@ class TestEuroDCATAPProfileSerializeDataset(BaseSerializeTest):
         ]:
             statement = [s for s in g.objects(dataset_ref, item[1])][0]
             assert self._triple(g, statement, RDFS.label, extras[item[0]])
+
+    def test_subject_uri_is_not_typed(self):
+        subject = 'http://eurovoc.europa.eu/100204'
+        dataset = {
+            'id': '4b6fe9ca-dc77-4cec-92a4-55c6624a5bd6',
+            'name': 'test-dataset',
+            'extras': [
+                {'key': 'subject', 'value': json.dumps([subject])},
+            ]
+        }
+
+        s = RDFSerializer(profiles=['euro_dcat_ap'])
+        g = s.g
+
+        dataset_ref = s.graph_from_dataset(dataset)
+
+        assert self._triple(g, dataset_ref, DCT.subject, URIRef(subject))
+        # No class added to the subject (eg a skos:Concept would need to
+        # provide a skos:prefLabel to be valid DCAT-AP)
+        assert not self._triple(g, URIRef(subject), RDF.type, None)
 
     def test_identifier_extra(self):
         dataset = {

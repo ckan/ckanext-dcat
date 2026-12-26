@@ -2,6 +2,8 @@
 
 ## [Unreleased](https://github.com/ckan/ckanext-dcat/compare/v2.4.6...HEAD)
 
+* Add support for `dct:subject` in datasets ([#383](https://github.com/ckan/ckanext-dcat/issues/383))
+
 ## [v2.4.6](https://github.com/ckan/ckanext-dcat/compare/v2.4.5...v2.4.6) - 2026-12-10
 
 * Fix dataset indexing failing when groups-field has repeating_subfields set ([#387](https://github.com/ckan/ckanext-dcat/pull/387))

@@ -132,6 +132,9 @@ class TestEuroDCATAPProfileParsing(BaseParseTest):
                 [u'Earth Sciences',
                  u'http://eurovoc.europa.eu/100142',
                  u'http://eurovoc.europa.eu/209065'])
+        assert (sorted(_get_extra_value_as_list('subject')) ==
+                [u'Geochemistry',
+                 u'http://inspire.ec.europa.eu/metadata-codelist/TopicCategory/geoscientificInformation'])
         assert sorted(_get_extra_value_as_list('conforms_to')) == [u'Standard 1', u'Standard 2']
 
         assert sorted(_get_extra_value_as_list('alternate_identifier')) == [u'alternate-identifier-1', u'alternate-identifier-2']

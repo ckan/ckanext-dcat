@@ -280,6 +280,12 @@ dataset_fields:
   validators: ignore_missing scheming_multiple_text
   help_text: A category of the dataset. A Dataset may be associated with multiple themes.
 
+- field_name: subject
+  label: Subject
+  preset: multiple_text
+  validators: ignore_missing scheming_multiple_text
+  help_text: The primary subjects of the dataset, usually more specific than its themes. URIs from a controlled vocabulary are recommended.
+
 - field_name: language
   label: Language
   preset: multiple_text
